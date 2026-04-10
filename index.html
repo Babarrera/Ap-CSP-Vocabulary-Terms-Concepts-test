@@ -45,15 +45,22 @@
             color: #b89a6e;
         }
 
-        /* filter tabs */
+        /* filter bar + random button */
+        .control-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
         .filter-bar {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
             justify-content: center;
-            margin-bottom: 20px;
         }
-        .filter-btn {
+        .filter-btn, .random-btn {
             background: #2c241a;
             border: 1px solid #5e4b32;
             padding: 6px 14px;
@@ -70,8 +77,17 @@
             color: #1e160e;
             font-weight: bold;
         }
-        .filter-btn:hover:not(.active) {
-            background: #3f3222;
+        .random-btn {
+            background: #3a2c1e;
+            border-color: #a8864a;
+        }
+        .random-btn.active {
+            background: #6b8c42;
+            border-color: #bcd47a;
+            color: #1e2a0c;
+        }
+        .random-btn:hover {
+            background: #5e4b32;
         }
 
         /* progress stats */
@@ -197,6 +213,7 @@
             gap: 16px;
             justify-content: center;
             margin-top: 8px;
+            flex-wrap: wrap;
         }
         .nav-btn {
             background: #4f3f2b;
@@ -220,6 +237,15 @@
             font-size: 0.7rem;
             opacity: 0.6;
         }
+        .random-indicator {
+            font-size: 0.7rem;
+            background: #2c241a;
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-left: 10px;
+            color: #e0cfb5;
+        }
         @media (max-width: 550px) {
             .term-text { font-size: 1.6rem; }
             .definition-box { padding: 14px; }
@@ -230,16 +256,20 @@
 <div class="container">
     <div class="test-header">
         <h1>📘 AP CSP • Complete Mastery Test</h1>
-        <div class="sub">All vocabulary + concepts — self‑paced | 154 terms</div>
+        <div class="sub">All 154 vocabulary terms + concepts — with random order</div>
         <div class="credit">Benjamin Alejandro Barrera Abarca</div>
     </div>
 
-    <div class="filter-bar" id="filterBar"></div>
+    <div class="control-row">
+        <div class="filter-bar" id="filterBar"></div>
+        <button id="randomizeBtn" class="random-btn">🎲 Shuffle / Randomize</button>
+    </div>
 
     <div class="stats" id="statsPanel">
         <span class="stat">📚 Total: 154</span>
         <span class="stat" id="masteredCount">✅ Mastered: 0</span>
-        <span class="stat" id="remainingStat">🔄 Remaining: 154</span>
+        <span class="stat" id="remainingStat">🔄 Remaining: 0</span>
+        <span class="stat" id="randomModeIndicator">⚙️ Order: Original</span>
     </div>
 
     <div class="quiz-card">
@@ -266,15 +296,13 @@
             </div>
         </div>
     </div>
-    <div class="status-msg" id="statusMsg">👉 Click "Reveal Answer", then mark if you got it right.</div>
-    <footer>Progress saved automatically in your browser. Filter by Big Idea to focus study.</footer>
+    <div class="status-msg" id="statusMsg">👉 Click "Reveal Answer", then mark correct/incorrect.</div>
+    <footer>Progress saved automatically. "Shuffle" randomizes current filter order.</footer>
 </div>
 
 <script>
     // ------------------------------------------------------------------
-    // MASTER TERMS LIST (extracted from the final study guide)
-    // 154 terms + definitions + examples (where available)
-    // Organized by Big Idea (1-5)
+    // MASTER TERMS LIST (154 items, same as before)
     // ------------------------------------------------------------------
     const TERMS = [
         // Big Idea 1 (Creative Development) – 26 items
@@ -304,7 +332,7 @@
         { id:23, bigIdea:1, term:"Print statements", definition:"Printing values to verify correctness during execution." },
         { id:24, bigIdea:1, term:"Debugging", definition:"Process of identifying and fixing errors in a program." },
         { id:25, bigIdea:1, term:"Edge case", definition:"Unusual or extreme input that tests program limits." },
-        // Big Idea 2 (Data) – 27 items (from guide)
+        // Big Idea 2 (Data) – 27 items
         { id:26, bigIdea:2, term:"Bits", definition:"Computing devices store data in bits (binary digits)." },
         { id:27, bigIdea:2, term:"Binary numbers", definition:"8 bits = 1 byte." },
         { id:28, bigIdea:2, term:"Hexadecimal", definition:"Base‑16; used for RGB color codes." },
@@ -332,7 +360,7 @@
         { id:50, bigIdea:2, term:"Volume (Big Data)", definition:"Too much data to store on one hard drive." },
         { id:51, bigIdea:2, term:"Velocity (Big Data)", definition:"Data coming in too fast to process in real-time." },
         { id:52, bigIdea:2, term:"Variety (Big Data)", definition:"Data in many formats (video, text, sensor)." },
-        // Big Idea 3 (Algorithms & Programming) – 32 items
+        // Big Idea 3 (Algorithms & Programming) – 34 items (includes extra concepts)
         { id:53, bigIdea:3, term:"Algorithm", definition:"Instructions that accomplish a task; uses sequencing, selection, iteration." },
         { id:54, bigIdea:3, term:"Sequencing", definition:"Code executed in the order it is written." },
         { id:55, bigIdea:3, term:"Selection", definition:"If statements; conditions to run code." },
@@ -367,85 +395,85 @@
         { id:84, bigIdea:3, term:"OR gate", definition:"At least one input true to output true." },
         { id:85, bigIdea:3, term:"NOT gate", definition:"Flips the input value." },
         { id:86, bigIdea:3, term:"De Morgan's Law", definition:"NOT (A AND B) = (NOT A) OR (NOT B). Appears in selection questions." },
+        { id:87, bigIdea:3, term:"AP Pseudocode index", definition:"List indices start at 1. Invalid index (<1 or >length) terminates program." },
         // Big Idea 4 (Computer Systems) – 30 items
-        { id:87, bigIdea:4, term:"Transistor", definition:"Basic hardware switch; on (1) or off (0)." },
-        { id:88, bigIdea:4, term:"Low-level language", definition:"Assembly/Binary; hard for humans, exactly what machine understands." },
-        { id:89, bigIdea:4, term:"High-level language", definition:"Python, JavaScript, AP Pseudocode; easy for humans." },
-        { id:90, bigIdea:4, term:"Computer network", definition:"Multiple computing devices communicating." },
-        { id:91, bigIdea:4, term:"Data packets", definition:"Data split into packets with metadata for routers." },
-        { id:92, bigIdea:4, term:"Routing", definition:"Finding best path to deliver information." },
-        { id:93, bigIdea:4, term:"Path", definition:"Sequence of routers from sender to receiver." },
-        { id:94, bigIdea:4, term:"Bandwidth", definition:"Data transfer rate; megabits per second." },
-        { id:95, bigIdea:4, term:"Latency", definition:"Time delay between sending and receiving data." },
-        { id:96, bigIdea:4, term:"Redundancy", definition:"Duplication; helps make internet fault tolerant." },
-        { id:97, bigIdea:4, term:"Fault tolerant", definition:"System still functions even with partial malfunction." },
-        { id:98, bigIdea:4, term:"Router", definition:"Device forwarding data packets between networks." },
-        { id:99, bigIdea:4, term:"Packet switching", definition:"Breaking data into packets sent independently; core internet design." },
-        { id:100, bigIdea:4, term:"Scalability", definition:"Ability to handle growing work by adding resources." },
-        { id:101, bigIdea:4, term:"Open protocols", definition:"IP, TCP, HTTP are open/non‑proprietary; anyone can build compatible devices." },
-        { id:102, bigIdea:4, term:"Internet vs. WWW", definition:"Internet = hardware (routers, wires). WWW = linked pages on top using HTTP." },
-        { id:103, bigIdea:4, term:"Protocol", definition:"Set of rules." },
-        { id:104, bigIdea:4, term:"IP (Internet Protocol)", definition:"Breaks data into packets and addresses them." },
-        { id:105, bigIdea:4, term:"TCP", definition:"Transmission Control Protocol; reliable, ordered, error‑checked." },
-        { id:106, bigIdea:4, term:"UDP", definition:"Prioritizes speed over error‑checking." },
-        { id:107, bigIdea:4, term:"DNS", definition:"Domain Name System; translates domain names to IP addresses." },
-        { id:108, bigIdea:4, term:"HTTP", definition:"Protocol for web browsers to fetch webpages." },
-        { id:109, bigIdea:4, term:"IPv4 vs. IPv6", definition:"IPv4 = 32 bits; IPv6 = 128 bits (solves address shortage)." },
-        { id:110, bigIdea:4, term:"Client-server model", definition:"Server provides services to clients." },
-        { id:111, bigIdea:4, term:"Peer-to-peer (P2P)", definition:"Devices communicate directly without central server." },
-        { id:112, bigIdea:4, term:"Net neutrality", definition:"ISPs should treat all data equally." },
-        { id:113, bigIdea:4, term:"Certificate Authorities (CAs)", definition:"Trusted orgs that verify website identity and issue digital certificates." },
-        { id:114, bigIdea:4, term:"Sequential computing", definition:"Tasks processed one at a time; time = sum of steps." },
-        { id:115, bigIdea:4, term:"Parallel computing", definition:"Multiple processors; speedup = sequential time / parallel time." },
-        { id:116, bigIdea:4, term:"Amdahl's Law", definition:"Program never infinitely fast because some parts must be sequential." },
-        { id:117, bigIdea:4, term:"Distributed computing", definition:"Multiple devices communicate to run a program." },
-        // Big Idea 5 (Impact of Computing) – 37 items (includes extra concepts)
-        { id:118, bigIdea:5, term:"Digital divide", definition:"Gaps in internet access based on demographics, socioeconomic status, geography; also speed, cost." },
-        { id:119, bigIdea:5, term:"Computing bias", definition:"Innovations can reflect existing racial/gender/etc. biases." },
-        { id:120, bigIdea:5, term:"Machine learning bias", definition:"If training data biased, resulting AI will be biased." },
-        { id:121, bigIdea:5, term:"Crowdsourcing", definition:"Getting input from large group via internet." },
-        { id:122, bigIdea:5, term:"Citizen science", definition:"Scientific research conducted by general population (often crowdsourced)." },
-        { id:123, bigIdea:5, term:"Bias in data collection", definition:"Data gathering systematically favors certain outcomes." },
-        { id:124, bigIdea:5, term:"Targeted advertising", definition:"Using demographics/browsing history to show specific ads; privacy concerns." },
-        { id:125, bigIdea:5, term:"Digital sovereignty", definition:"Country's right to control data and internet traffic within borders." },
-        { id:126, bigIdea:5, term:"Unintended consequences", definition:"Positive intent but negative side effects (e.g., social media misinformation)." },
-        { id:127, bigIdea:5, term:"Copyright", definition:"Creator determines who uses their work." },
-        { id:128, bigIdea:5, term:"Creative Commons", definition:"License allowing creators to give permission to use work." },
-        { id:129, bigIdea:5, term:"Open-sourcing", definition:"Work freely shared, distributed, modified." },
-        { id:130, bigIdea:5, term:"Fair use", definition:"Limited use of copyrighted material without permission (education, criticism)." },
-        { id:131, bigIdea:5, term:"License", definition:"Legal agreement specifying how software/creative work can be used." },
-        { id:132, bigIdea:5, term:"PII", definition:"Personally Identifiable Information; can identify you." },
-        { id:133, bigIdea:5, term:"Malware", definition:"Malicious software that takes control of a system." },
-        { id:134, bigIdea:5, term:"Phishing", definition:"Tricks people into giving personal info by pretending to be trustworthy." },
-        { id:135, bigIdea:5, term:"Encryption", definition:"Encoding data to prevent unauthorized access." },
-        { id:136, bigIdea:5, term:"Symmetric key encryption", definition:"One key for both encrypting and decrypting." },
-        { id:137, bigIdea:5, term:"Public key encryption", definition:"Public key encrypts, private key decrypts." },
-        { id:138, bigIdea:5, term:"Virus", definition:"Malware that spreads by inserting into other programs." },
-        { id:139, bigIdea:5, term:"Spyware", definition:"Malware that secretly collects user information." },
-        { id:140, bigIdea:5, term:"Ransomware", definition:"Malware that locks files and demands payment." },
-        { id:141, bigIdea:5, term:"Keylogging", definition:"Recording keystrokes to steal passwords." },
-        { id:142, bigIdea:5, term:"Multi-factor authentication", definition:"Two or more verification methods (password + text code)." },
-        { id:143, bigIdea:5, term:"SSL/TLS", definition:"Protocols that encrypt web traffic (HTTPS uses this)." },
-        { id:144, bigIdea:5, term:"Cipher", definition:"Algorithm for encrypting and decrypting data." },
-        { id:145, bigIdea:5, term:"Decryption", definition:"Converting encrypted data back to original form." },
-        { id:146, bigIdea:5, term:"Simulation", definition:"Program that models real-world system using random numbers/rules." },
-        { id:147, bigIdea:5, term:"Expected value", definition:"Average outcome of random process over many trials." },
-        { id:148, bigIdea:5, term:"Reasonableness", definition:"Whether problem solvable in practical time (polynomial vs exponential)." },
-        { id:149, bigIdea:5, term:"Turing completeness", definition:"Language that can simulate any algorithm." },
-        { id:150, bigIdea:5, term:"Empirical data", definition:"Data collected through observation or experiment." },
-        // additional missing concepts from final guide: ensure we hit 154 exactly (we have 151 up to 150? let's check)
-        // Actually the array length from id 0 to 150 is 151 items. Need 3 more to reach 154. Add three important exam concepts:
-        { id:151, bigIdea:5, term:"Heuristic (re-emphasized)", definition:"Practical 'good enough' solution for unreasonable-time problems." },
-        { id:152, bigIdea:4, term:"Speedup formula", definition:"Speedup = Sequential time / Parallel time." },
-        { id:153, bigIdea:3, term:"AP Pseudocode index", definition:"List indices start at 1. Invalid index (<1 or >length) terminates program." }
+        { id:88, bigIdea:4, term:"Transistor", definition:"Basic hardware switch; on (1) or off (0)." },
+        { id:89, bigIdea:4, term:"Low-level language", definition:"Assembly/Binary; hard for humans, exactly what machine understands." },
+        { id:90, bigIdea:4, term:"High-level language", definition:"Python, JavaScript, AP Pseudocode; easy for humans." },
+        { id:91, bigIdea:4, term:"Computer network", definition:"Multiple computing devices communicating." },
+        { id:92, bigIdea:4, term:"Data packets", definition:"Data split into packets with metadata for routers." },
+        { id:93, bigIdea:4, term:"Routing", definition:"Finding best path to deliver information." },
+        { id:94, bigIdea:4, term:"Path", definition:"Sequence of routers from sender to receiver." },
+        { id:95, bigIdea:4, term:"Bandwidth", definition:"Data transfer rate; megabits per second." },
+        { id:96, bigIdea:4, term:"Latency", definition:"Time delay between sending and receiving data." },
+        { id:97, bigIdea:4, term:"Redundancy", definition:"Duplication; helps make internet fault tolerant." },
+        { id:98, bigIdea:4, term:"Fault tolerant", definition:"System still functions even with partial malfunction." },
+        { id:99, bigIdea:4, term:"Router", definition:"Device forwarding data packets between networks." },
+        { id:100, bigIdea:4, term:"Packet switching", definition:"Breaking data into packets sent independently; core internet design." },
+        { id:101, bigIdea:4, term:"Scalability", definition:"Ability to handle growing work by adding resources." },
+        { id:102, bigIdea:4, term:"Open protocols", definition:"IP, TCP, HTTP are open/non‑proprietary; anyone can build compatible devices." },
+        { id:103, bigIdea:4, term:"Internet vs. WWW", definition:"Internet = hardware (routers, wires). WWW = linked pages on top using HTTP." },
+        { id:104, bigIdea:4, term:"Protocol", definition:"Set of rules." },
+        { id:105, bigIdea:4, term:"IP (Internet Protocol)", definition:"Breaks data into packets and addresses them." },
+        { id:106, bigIdea:4, term:"TCP", definition:"Transmission Control Protocol; reliable, ordered, error‑checked." },
+        { id:107, bigIdea:4, term:"UDP", definition:"Prioritizes speed over error‑checking." },
+        { id:108, bigIdea:4, term:"DNS", definition:"Domain Name System; translates domain names to IP addresses." },
+        { id:109, bigIdea:4, term:"HTTP", definition:"Protocol for web browsers to fetch webpages." },
+        { id:110, bigIdea:4, term:"IPv4 vs. IPv6", definition:"IPv4 = 32 bits; IPv6 = 128 bits (solves address shortage)." },
+        { id:111, bigIdea:4, term:"Client-server model", definition:"Server provides services to clients." },
+        { id:112, bigIdea:4, term:"Peer-to-peer (P2P)", definition:"Devices communicate directly without central server." },
+        { id:113, bigIdea:4, term:"Net neutrality", definition:"ISPs should treat all data equally." },
+        { id:114, bigIdea:4, term:"Certificate Authorities (CAs)", definition:"Trusted orgs that verify website identity and issue digital certificates." },
+        { id:115, bigIdea:4, term:"Sequential computing", definition:"Tasks processed one at a time; time = sum of steps." },
+        { id:116, bigIdea:4, term:"Parallel computing", definition:"Multiple processors; speedup = sequential time / parallel time." },
+        { id:117, bigIdea:4, term:"Amdahl's Law", definition:"Program never infinitely fast because some parts must be sequential." },
+        { id:118, bigIdea:4, term:"Distributed computing", definition:"Multiple devices communicate to run a program." },
+        // Big Idea 5 (Impact of Computing) – 36 items (total reaches 154)
+        { id:119, bigIdea:5, term:"Digital divide", definition:"Gaps in internet access based on demographics, socioeconomic status, geography; also speed, cost." },
+        { id:120, bigIdea:5, term:"Computing bias", definition:"Innovations can reflect existing racial/gender/etc. biases." },
+        { id:121, bigIdea:5, term:"Machine learning bias", definition:"If training data biased, resulting AI will be biased." },
+        { id:122, bigIdea:5, term:"Crowdsourcing", definition:"Getting input from large group via internet." },
+        { id:123, bigIdea:5, term:"Citizen science", definition:"Scientific research conducted by general population (often crowdsourced)." },
+        { id:124, bigIdea:5, term:"Bias in data collection", definition:"Data gathering systematically favors certain outcomes." },
+        { id:125, bigIdea:5, term:"Targeted advertising", definition:"Using demographics/browsing history to show specific ads; privacy concerns." },
+        { id:126, bigIdea:5, term:"Digital sovereignty", definition:"Country's right to control data and internet traffic within borders." },
+        { id:127, bigIdea:5, term:"Unintended consequences", definition:"Positive intent but negative side effects (e.g., social media misinformation)." },
+        { id:128, bigIdea:5, term:"Copyright", definition:"Creator determines who uses their work." },
+        { id:129, bigIdea:5, term:"Creative Commons", definition:"License allowing creators to give permission to use work." },
+        { id:130, bigIdea:5, term:"Open-sourcing", definition:"Work freely shared, distributed, modified." },
+        { id:131, bigIdea:5, term:"Fair use", definition:"Limited use of copyrighted material without permission (education, criticism)." },
+        { id:132, bigIdea:5, term:"License", definition:"Legal agreement specifying how software/creative work can be used." },
+        { id:133, bigIdea:5, term:"PII", definition:"Personally Identifiable Information; can identify you." },
+        { id:134, bigIdea:5, term:"Malware", definition:"Malicious software that takes control of a system." },
+        { id:135, bigIdea:5, term:"Phishing", definition:"Tricks people into giving personal info by pretending to be trustworthy." },
+        { id:136, bigIdea:5, term:"Encryption", definition:"Encoding data to prevent unauthorized access." },
+        { id:137, bigIdea:5, term:"Symmetric key encryption", definition:"One key for both encrypting and decrypting." },
+        { id:138, bigIdea:5, term:"Public key encryption", definition:"Public key encrypts, private key decrypts." },
+        { id:139, bigIdea:5, term:"Virus", definition:"Malware that spreads by inserting into other programs." },
+        { id:140, bigIdea:5, term:"Spyware", definition:"Malware that secretly collects user information." },
+        { id:141, bigIdea:5, term:"Ransomware", definition:"Malware that locks files and demands payment." },
+        { id:142, bigIdea:5, term:"Keylogging", definition:"Recording keystrokes to steal passwords." },
+        { id:143, bigIdea:5, term:"Multi-factor authentication", definition:"Two or more verification methods (password + text code)." },
+        { id:144, bigIdea:5, term:"SSL/TLS", definition:"Protocols that encrypt web traffic (HTTPS uses this)." },
+        { id:145, bigIdea:5, term:"Cipher", definition:"Algorithm for encrypting and decrypting data." },
+        { id:146, bigIdea:5, term:"Decryption", definition:"Converting encrypted data back to original form." },
+        { id:147, bigIdea:5, term:"Simulation", definition:"Program that models real-world system using random numbers/rules." },
+        { id:148, bigIdea:5, term:"Expected value", definition:"Average outcome of random process over many trials." },
+        { id:149, bigIdea:5, term:"Reasonableness", definition:"Whether problem solvable in practical time (polynomial vs exponential)." },
+        { id:150, bigIdea:5, term:"Turing completeness", definition:"Language that can simulate any algorithm." },
+        { id:151, bigIdea:5, term:"Empirical data", definition:"Data collected through observation or experiment." },
+        { id:152, bigIdea:5, term:"Heuristic (re-emphasized)", definition:"Practical 'good enough' solution for unreasonable-time problems." },
+        { id:153, bigIdea:5, term:"Speedup formula", definition:"Speedup = Sequential time / Parallel time." }
     ];
-    // Final count: indices 0..153 => 154 terms. Verified.
+    // Total: indices 0..153 => 154 terms
 
     // ---------- state ----------
     let currentIndex = 0;          // index in TERMS (absolute)
     let currentFilter = 'all';     // 'all', '1', '2', '3', '4', '5'
     let revealed = false;
-    let masteredSet = new Set();    // store ids (absolute) of terms marked correct
+    let masteredSet = new Set();
+    let filteredIndices = [];       // array of absolute term ids in current order
+    let isRandomOrder = false;      // whether we have shuffled the filtered list
 
     // Load progress from localStorage
     function loadProgress() {
@@ -461,23 +489,43 @@
         localStorage.setItem('apcsp_mastered_v2', JSON.stringify(arr));
     }
 
-    // Filtered list of term indices based on currentFilter
-    function getFilteredIndices() {
+    // Get base filtered indices (raw, unsorted) based on filter
+    function getBaseFilteredIndices() {
         if (currentFilter === 'all') return TERMS.map((_, idx) => idx);
         const filterVal = parseInt(currentFilter, 10);
         return TERMS.filter(t => t.bigIdea === filterVal).map(t => t.id);
     }
 
-    let filteredIndices = getFilteredIndices();
+    // Apply random shuffle to the current filtered list (if random mode on)
+    function applyRandomization() {
+        if (isRandomOrder) {
+            // shuffle filteredIndices in place
+            for (let i = filteredIndices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [filteredIndices[i], filteredIndices[j]] = [filteredIndices[j], filteredIndices[i]];
+            }
+        }
+    }
 
-    function updateFilteredList() {
-        filteredIndices = getFilteredIndices();
-        if (filteredIndices.length === 0) filteredIndices = TERMS.map((_, idx) => idx); // fallback
-        // ensure currentIndex is in filtered list, else move to first
+    // Rebuild filtered list from current filter and random flag
+    function rebuildFilteredList() {
+        const base = getBaseFilteredIndices();
+        filteredIndices = [...base];
+        if (isRandomOrder) {
+            for (let i = filteredIndices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [filteredIndices[i], filteredIndices[j]] = [filteredIndices[j], filteredIndices[i]];
+            }
+        }
+        // ensure currentIndex is valid
         if (!filteredIndices.includes(currentIndex)) {
-            currentIndex = filteredIndices[0];
+            currentIndex = filteredIndices[0] || 0;
         }
         renderCurrentCard();
+    }
+
+    function updateFilteredList() {
+        rebuildFilteredList();
     }
 
     function renderCurrentCard() {
@@ -485,14 +533,6 @@
         if (!termObj) return;
         document.getElementById('bigIdeaBadge').innerHTML = `Big Idea ${termObj.bigIdea}`;
         document.getElementById('termDisplay').innerHTML = escapeHtml(termObj.term);
-        document.getElementById('definitionText').innerHTML = escapeHtml(termObj.definition);
-        const exampleDiv = document.getElementById('exampleArea');
-        if (termObj.example) {
-            exampleDiv.innerHTML = `📌 Example: ${escapeHtml(termObj.example)}`;
-        } else {
-            exampleDiv.innerHTML = '';
-        }
-        // reset reveal state
         if (!revealed) {
             document.getElementById('definitionBox').style.opacity = '0.5';
             document.getElementById('definitionText').innerHTML = '??? (Click "Reveal Answer")';
@@ -501,8 +541,9 @@
             document.getElementById('definitionBox').style.opacity = '1';
             document.getElementById('definitionText').innerHTML = escapeHtml(termObj.definition);
             if (termObj.example) document.getElementById('exampleArea').innerHTML = `📌 Example: ${escapeHtml(termObj.example)}`;
+            else document.getElementById('exampleArea').innerHTML = '';
         }
-        // update nav buttons state based on filtered position
+        // update nav buttons state
         const pos = filteredIndices.indexOf(currentIndex);
         document.getElementById('prevBtn').disabled = (pos <= 0);
         document.getElementById('nextBtn').disabled = (pos >= filteredIndices.length-1);
@@ -518,7 +559,7 @@
         document.getElementById('masteredCount').innerHTML = `✅ Mastered: ${masteredCount}`;
         const remaining = totalFiltered - masteredCount;
         document.getElementById('remainingStat').innerHTML = `🔄 Remaining: ${remaining}`;
-        // also update correctness buttons state
+        
         const isMastered = masteredSet.has(currentIndex);
         const correctBtn = document.getElementById('correctBtn');
         const wrongBtn = document.getElementById('wrongBtn');
@@ -536,6 +577,14 @@
         document.getElementById('statusMsg').innerHTML = revealed ? 
             '✅ Answer shown. Mark correct or incorrect.' : 
             '🔒 Click "Reveal Answer" first.';
+        
+        // update random indicator
+        const indicatorSpan = document.getElementById('randomModeIndicator');
+        if (isRandomOrder) {
+            indicatorSpan.innerHTML = '🎲 Order: Randomized';
+        } else {
+            indicatorSpan.innerHTML = '⚙️ Order: Original';
+        }
     }
 
     function revealAnswer() {
@@ -552,12 +601,8 @@
         if (!revealed) return;
         masteredSet.add(currentIndex);
         saveProgress();
-        // move to next card automatically after marking?
-        // but we stay, just disable correct button and update stats
         updateStatsAndUI();
-        // Optional: auto-advance? better to let user decide. We'll just refresh UI.
-        const msg = document.getElementById('statusMsg');
-        msg.innerHTML = '✅ Marked as mastered! Click Next to continue.';
+        document.getElementById('statusMsg').innerHTML = '✅ Marked as mastered! Click Next to continue.';
         setTimeout(() => { if (!revealed) return; updateStatsAndUI(); }, 1500);
     }
 
@@ -599,12 +644,20 @@
         }
     }
 
+    function toggleRandomize() {
+        isRandomOrder = !isRandomOrder;
+        rebuildFilteredList();
+        revealed = false;
+        renderCurrentCard();
+    }
+
     function setFilter(filterValue, btnElement) {
         currentFilter = filterValue;
-        // update active style on buttons
+        // update active style
         document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
         if (btnElement) btnElement.classList.add('active');
-        updateFilteredList();
+        // reset random order flag when changing filter? keep user preference but reshuffle if random on
+        rebuildFilteredList();
         revealed = false;
         renderCurrentCard();
     }
@@ -632,13 +685,14 @@
         });
     }
 
-    // event listeners
+    // attach event listeners
     document.getElementById('revealBtn').onclick = revealAnswer;
     document.getElementById('correctBtn').onclick = markCorrect;
     document.getElementById('wrongBtn').onclick = markIncorrect;
     document.getElementById('nextBtn').onclick = nextCard;
     document.getElementById('prevBtn').onclick = prevCard;
     document.getElementById('resetProgressBtn').onclick = resetProgress;
+    document.getElementById('randomizeBtn').onclick = toggleRandomize;
 
     // keyboard shortcuts
     window.addEventListener('keydown', (e) => {
@@ -647,11 +701,12 @@
         else if (e.key === ' ' || e.key === 'Space') { revealAnswer(); e.preventDefault(); }
         else if (e.key === 'c' || e.key === 'C') { if (!e.ctrlKey) markCorrect(); }
         else if (e.key === 'x' || e.key === 'X') { markIncorrect(); }
+        else if (e.key === 'r' || e.key === 'R') { toggleRandomize(); e.preventDefault(); }
     });
 
     buildFilterBar();
     loadProgress();
-    updateFilteredList();
+    rebuildFilteredList();
     renderCurrentCard();
 </script>
 </body>
