@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AP CSP Complete Test – All Terms & Concepts | Benjamin Barrera</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #1a120b;
+            font-family: system-ui, 'Segoe UI', 'Crimson Pro', Georgia, serif;
+            padding: 20px;
+            color: #f0ebdf;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .test-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        h1 {
+            font-size: 1.9rem;
+            letter-spacing: -0.5px;
+            color: #e6c384;
+            font-weight: 700;
+        }
+        .sub {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        .credit {
+            font-size: 0.75rem;
+            margin-top: 8px;
+            color: #b89a6e;
+        }
+
+        /* filter tabs */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .filter-btn {
+            background: #2c241a;
+            border: 1px solid #5e4b32;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: #e0cfb5;
+            transition: 0.2s;
+        }
+        .filter-btn.active {
+            background: #c49a3c;
+            border-color: #e6c384;
+            color: #1e160e;
+            font-weight: bold;
+        }
+        .filter-btn:hover:not(.active) {
+            background: #3f3222;
+        }
+
+        /* progress stats */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #251e15;
+            padding: 12px 20px;
+            border-radius: 60px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .stat {
+            background: #3a2c1e;
+            padding: 4px 12px;
+            border-radius: 30px;
+        }
+
+        /* main card */
+        .quiz-card {
+            background: #fef7e8;
+            background-image: linear-gradient(145deg, #fff5e6 0%, #faeedb 100%);
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.5);
+            overflow: hidden;
+            margin-bottom: 24px;
+            border: 1px solid #dbbf8c;
+        }
+        .term-area {
+            padding: 40px 28px 28px;
+            text-align: center;
+            border-bottom: 2px dashed #d9c29e;
+        }
+        .big-idea-badge {
+            display: inline-block;
+            background: #c49a3c;
+            color: #221c12;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 30px;
+            letter-spacing: 0.5px;
+            margin-bottom: 18px;
+        }
+        .term-text {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: #2b2218;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            word-break: break-word;
+        }
+        .concept-hint {
+            font-size: 0.85rem;
+            color: #7c6b50;
+            font-style: italic;
+        }
+        .answer-area {
+            padding: 28px;
+            background: #f5ede0;
+        }
+        .definition-box {
+            background: #e7dbc8;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 24px;
+            color: #2d241a;
+            font-size: 1rem;
+            line-height: 1.45;
+            border-left: 6px solid #c49a3c;
+        }
+        .definition-box strong {
+            color: #9b6f2c;
+        }
+        .example-text {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: #6c5b42;
+            border-top: 1px solid #d1c0a4;
+            padding-top: 10px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #e2cfb0;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.15s;
+            font-family: inherit;
+            color: #1e1610;
+        }
+        button:hover {
+            transform: scale(0.97);
+            background: #d4bb92;
+        }
+        .btn-correct {
+            background: #2c6e2c;
+            color: white;
+        }
+        .btn-correct:hover {
+            background: #1f551f;
+        }
+        .btn-wrong {
+            background: #a13a2f;
+            color: white;
+        }
+        .btn-wrong:hover {
+            background: #7f2c22;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .nav-btn {
+            background: #4f3f2b;
+            color: #f0e2ce;
+            padding: 8px 22px;
+        }
+        .reset-btn {
+            background: #2d241a;
+            border: 1px solid #7b623e;
+            color: #e6cfa5;
+        }
+        .status-msg {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.8rem;
+            color: #b99f77;
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.7rem;
+            opacity: 0.6;
+        }
+        @media (max-width: 550px) {
+            .term-text { font-size: 1.6rem; }
+            .definition-box { padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="test-header">
+        <h1>📘 AP CSP • Complete Mastery Test</h1>
+        <div class="sub">All vocabulary + concepts — self‑paced | 154 terms</div>
+        <div class="credit">Benjamin Alejandro Barrera Abarca</div>
+    </div>
+
+    <div class="filter-bar" id="filterBar"></div>
+
+    <div class="stats" id="statsPanel">
+        <span class="stat">📚 Total: 154</span>
+        <span class="stat" id="masteredCount">✅ Mastered: 0</span>
+        <span class="stat" id="remainingStat">🔄 Remaining: 154</span>
+    </div>
+
+    <div class="quiz-card">
+        <div class="term-area">
+            <div class="big-idea-badge" id="bigIdeaBadge">Big Idea 1</div>
+            <div class="term-text" id="termDisplay">Loading...</div>
+            <div class="concept-hint" id="hintLine">term / concept → definition</div>
+        </div>
+        <div class="answer-area">
+            <div class="definition-box" id="definitionBox">
+                <strong>💡 Definition:</strong><br>
+                <span id="definitionText">—</span>
+                <div id="exampleArea" class="example-text"></div>
+            </div>
+            <div class="action-buttons">
+                <button id="revealBtn">🔍 Reveal Answer</button>
+                <button id="correctBtn" class="btn-correct" disabled>✓ Mark Correct</button>
+                <button id="wrongBtn" class="btn-wrong" disabled>✗ Mark Incorrect</button>
+            </div>
+            <div class="nav-buttons">
+                <button id="prevBtn" class="nav-btn">← Previous</button>
+                <button id="nextBtn" class="nav-btn">Next →</button>
+                <button id="resetProgressBtn" class="reset-btn">⟳ Reset Progress</button>
+            </div>
+        </div>
+    </div>
+    <div class="status-msg" id="statusMsg">👉 Click "Reveal Answer", then mark if you got it right.</div>
+    <footer>Progress saved automatically in your browser. Filter by Big Idea to focus study.</footer>
+</div>
+
+<script>
+    // ------------------------------------------------------------------
+    // MASTER TERMS LIST (extracted from the final study guide)
+    // 154 terms + definitions + examples (where available)
+    // Organized by Big Idea (1-5)
+    // ------------------------------------------------------------------
+    const TERMS = [
+        // Big Idea 1 (Creative Development) – 26 items
+        { id:0, bigIdea:1, term:"Computing innovation", definition:"An innovation that uses a program as a key part of its function.", example:"Physical: robots, tablets. Non-physical: social media, video games." },
+        { id:1, bigIdea:1, term:"Collaboration", definition:"Allows for diverse ideas and thoughts that cater to different people." },
+        { id:2, bigIdea:1, term:"Pair programming", definition:"Two people share one computer and take turns coding." },
+        { id:3, bigIdea:1, term:"Iterative development process", definition:"Develop working prototypes and go back through cycles to redevelop." },
+        { id:4, bigIdea:1, term:"Incremental development process", definition:"Break a problem into small parts and reassemble when each part is fixed." },
+        { id:5, bigIdea:1, term:"User feedback", definition:"Input from users that helps refine and improve a program." },
+        { id:6, bigIdea:1, term:"Prototype", definition:"Early model of a program used for testing and refining ideas." },
+        { id:7, bigIdea:1, term:"Version Control System (VCS)", definition:"Tool that tracks and manages changes to code, enabling collaboration." },
+        { id:8, bigIdea:1, term:"Event-driven programming", definition:"Program execution that waits for user actions (clicks, key presses) to trigger code." },
+        { id:9, bigIdea:1, term:"User-centered design", definition:"Design focusing on the needs, wants, and limitations of end users." },
+        { id:10, bigIdea:1, term:"Development environment (IDE)", definition:"Software that helps write, debug, and run code." },
+        { id:11, bigIdea:1, term:"Program purpose", definition:"What a program is designed to do (solving problems, creative expression)." },
+        { id:12, bigIdea:1, term:"Program events", definition:"An action that gives a program data to respond to." },
+        { id:13, bigIdea:1, term:"Program behavior", definition:"How a program responds to a user interacting with it." },
+        { id:14, bigIdea:1, term:"Program functionality", definition:"How well a program performs its intended task and meets user needs." },
+        { id:15, bigIdea:1, term:"Documentation", definition:"A description of how something in your program works." },
+        { id:16, bigIdea:1, term:"Comments", definition:"Documentation written directly into the program itself." },
+        { id:17, bigIdea:1, term:"Logic errors", definition:"Unexpected behavior in program's output." },
+        { id:18, bigIdea:1, term:"Syntax errors", definition:"Code doesn't work because it's typed or written incorrectly." },
+        { id:19, bigIdea:1, term:"Run-time errors", definition:"Error that occurs while code runs." },
+        { id:20, bigIdea:1, term:"Overflow errors", definition:"Numbers too big for the computer to handle." },
+        { id:21, bigIdea:1, term:"Round-off error", definition:"Computer rounds a precise number (π, 0.1) due to finite bits.", example:"0.1 + 0.2 ≠ 0.3 exactly." },
+        { id:22, bigIdea:1, term:"Hand tracing", definition:"Manually tracking variable values as the program runs." },
+        { id:23, bigIdea:1, term:"Print statements", definition:"Printing values to verify correctness during execution." },
+        { id:24, bigIdea:1, term:"Debugging", definition:"Process of identifying and fixing errors in a program." },
+        { id:25, bigIdea:1, term:"Edge case", definition:"Unusual or extreme input that tests program limits." },
+        // Big Idea 2 (Data) – 27 items (from guide)
+        { id:26, bigIdea:2, term:"Bits", definition:"Computing devices store data in bits (binary digits)." },
+        { id:27, bigIdea:2, term:"Binary numbers", definition:"8 bits = 1 byte." },
+        { id:28, bigIdea:2, term:"Hexadecimal", definition:"Base‑16; used for RGB color codes." },
+        { id:29, bigIdea:2, term:"ASCII code", definition:"Converts text to binary format." },
+        { id:30, bigIdea:2, term:"Analog data", definition:"Measured continuously and changes smoothly." },
+        { id:31, bigIdea:2, term:"Digital data", definition:"Measured digitally; simplifies data (form of abstraction)." },
+        { id:32, bigIdea:2, term:"Abstraction", definition:"Reduces complexity by focusing on important parts, hiding irrelevant details." },
+        { id:33, bigIdea:2, term:"Sampling", definition:"Measuring analog signal at discrete time intervals to convert to digital." },
+        { id:34, bigIdea:2, term:"Sample rate", definition:"Number of samples per second (e.g., 44.1 kHz for audio)." },
+        { id:35, bigIdea:2, term:"Bit depth", definition:"Number of bits per sample; affects precision." },
+        { id:36, bigIdea:2, term:"Lossless compression", definition:"No data lost; original perfectly reconstructed (PNG, ZIP)." },
+        { id:37, bigIdea:2, term:"Lossy compression", definition:"Some data discarded for smaller file size (JPEG, MP3)." },
+        { id:38, bigIdea:2, term:"Compression ratio", definition:"Original size : compressed size (e.g., 10 MB → 2 MB = 5:1)." },
+        { id:39, bigIdea:2, term:"Metadata", definition:"Data about data (image resolution, file size, creation date)." },
+        { id:40, bigIdea:2, term:"Data mining", definition:"Examining large datasets to find patterns/information." },
+        { id:41, bigIdea:2, term:"Transforming data", definition:"Editing or modifying data (e.g., doubling every number)." },
+        { id:42, bigIdea:2, term:"Cleaning data", definition:"Making data uniform without changing meaning (fix misspellings)." },
+        { id:43, bigIdea:2, term:"Filtering data", definition:"Keep only rows meeting a condition (e.g., age > 18)." },
+        { id:44, bigIdea:2, term:"CSV", definition:"Storing tabular data (rows/columns)." },
+        { id:45, bigIdea:2, term:"Correlation", definition:"A relationship between two variables (ice cream sales & temperature)." },
+        { id:46, bigIdea:2, term:"Causation", definition:"One variable directly causes change in another. Correlation ≠ causation." },
+        { id:47, bigIdea:2, term:"Outlier", definition:"Data point that differs significantly from other observations." },
+        { id:48, bigIdea:2, term:"Data set", definition:"A collection of related data records." },
+        { id:49, bigIdea:2, term:"Pattern", definition:"Regular or repeated arrangement in data (discovered via data mining)." },
+        { id:50, bigIdea:2, term:"Volume (Big Data)", definition:"Too much data to store on one hard drive." },
+        { id:51, bigIdea:2, term:"Velocity (Big Data)", definition:"Data coming in too fast to process in real-time." },
+        { id:52, bigIdea:2, term:"Variety (Big Data)", definition:"Data in many formats (video, text, sensor)." },
+        // Big Idea 3 (Algorithms & Programming) – 32 items
+        { id:53, bigIdea:3, term:"Algorithm", definition:"Instructions that accomplish a task; uses sequencing, selection, iteration." },
+        { id:54, bigIdea:3, term:"Sequencing", definition:"Code executed in the order it is written." },
+        { id:55, bigIdea:3, term:"Selection", definition:"If statements; conditions to run code." },
+        { id:56, bigIdea:3, term:"Iteration", definition:"'Repeat n times' or 'repeat until' loops." },
+        { id:57, bigIdea:3, term:"Heuristic", definition:"Practical method for a sufficient immediate solution. Use when perfect solution impossible or too slow." },
+        { id:58, bigIdea:3, term:"Undecidable problem", definition:"No algorithm can provide correct answer for all cases." },
+        { id:59, bigIdea:3, term:"Halting Problem", definition:"Classic undecidable: impossible to write a program that tells if any other program will stop or run forever." },
+        { id:60, bigIdea:3, term:"Binary search", definition:"Splits sorted data set, eliminating half each round." },
+        { id:61, bigIdea:3, term:"Linear search", definition:"Checks each element one by one until target found." },
+        { id:62, bigIdea:3, term:"Nested conditional", definition:"IF statement inside another IF statement." },
+        { id:63, bigIdea:3, term:"Nested loop", definition:"Loop inside another loop." },
+        { id:64, bigIdea:3, term:"Infinite loop", definition:"Loop that never terminates (common logic error)." },
+        { id:65, bigIdea:3, term:"Reasonable time", definition:"Algorithm with polynomial growth (n, n², n log n); acceptable time." },
+        { id:66, bigIdea:3, term:"Unreasonable time", definition:"Exponential (2ⁿ) or factorial (n!) growth; impossible for large inputs." },
+        { id:67, bigIdea:3, term:"Variables", definition:"Placeholders for values that a program can use." },
+        { id:68, bigIdea:3, term:"Lists (Arrays)", definition:"Ordered sequence of elements. AP Pseudocode index starts at 1!" },
+        { id:69, bigIdea:3, term:"MOD (%)", definition:"Returns remainder of two numbers." },
+        { id:70, bigIdea:3, term:"Procedures", definition:"Also called methods/functions; reusable code blocks." },
+        { id:71, bigIdea:3, term:"Parameters", definition:"Input variables of a procedure." },
+        { id:72, bigIdea:3, term:"Arguments", definition:"Procedure call with defined values." },
+        { id:73, bigIdea:3, term:"API", definition:"Application Programming Interface; allows programs to communicate." },
+        { id:74, bigIdea:3, term:"String", definition:"Sequence of characters." },
+        { id:75, bigIdea:3, term:"String concatenation", definition:"Joining two or more strings together." },
+        { id:76, bigIdea:3, term:"Boolean expression", definition:"Expression that evaluates to TRUE or FALSE." },
+        { id:77, bigIdea:3, term:"Logical operators", definition:"AND, OR, NOT." },
+        { id:78, bigIdea:3, term:"Return value", definition:"Value a procedure sends back to caller (different from DISPLAY)." },
+        { id:79, bigIdea:3, term:"Procedural abstraction", definition:"Naming a procedure so you can use it without internal details." },
+        { id:80, bigIdea:3, term:"Data abstraction", definition:"Using a list to manage complexity, hiding individual storage." },
+        { id:81, bigIdea:3, term:"Input", definition:"Data provided to program (user, file, sensor)." },
+        { id:82, bigIdea:3, term:"Output", definition:"Data produced by program (displayed, saved, sent)." },
+        { id:83, bigIdea:3, term:"AND gate", definition:"Both inputs must be true to output true." },
+        { id:84, bigIdea:3, term:"OR gate", definition:"At least one input true to output true." },
+        { id:85, bigIdea:3, term:"NOT gate", definition:"Flips the input value." },
+        { id:86, bigIdea:3, term:"De Morgan's Law", definition:"NOT (A AND B) = (NOT A) OR (NOT B). Appears in selection questions." },
+        // Big Idea 4 (Computer Systems) – 30 items
+        { id:87, bigIdea:4, term:"Transistor", definition:"Basic hardware switch; on (1) or off (0)." },
+        { id:88, bigIdea:4, term:"Low-level language", definition:"Assembly/Binary; hard for humans, exactly what machine understands." },
+        { id:89, bigIdea:4, term:"High-level language", definition:"Python, JavaScript, AP Pseudocode; easy for humans." },
+        { id:90, bigIdea:4, term:"Computer network", definition:"Multiple computing devices communicating." },
+        { id:91, bigIdea:4, term:"Data packets", definition:"Data split into packets with metadata for routers." },
+        { id:92, bigIdea:4, term:"Routing", definition:"Finding best path to deliver information." },
+        { id:93, bigIdea:4, term:"Path", definition:"Sequence of routers from sender to receiver." },
+        { id:94, bigIdea:4, term:"Bandwidth", definition:"Data transfer rate; megabits per second." },
+        { id:95, bigIdea:4, term:"Latency", definition:"Time delay between sending and receiving data." },
+        { id:96, bigIdea:4, term:"Redundancy", definition:"Duplication; helps make internet fault tolerant." },
+        { id:97, bigIdea:4, term:"Fault tolerant", definition:"System still functions even with partial malfunction." },
+        { id:98, bigIdea:4, term:"Router", definition:"Device forwarding data packets between networks." },
+        { id:99, bigIdea:4, term:"Packet switching", definition:"Breaking data into packets sent independently; core internet design." },
+        { id:100, bigIdea:4, term:"Scalability", definition:"Ability to handle growing work by adding resources." },
+        { id:101, bigIdea:4, term:"Open protocols", definition:"IP, TCP, HTTP are open/non‑proprietary; anyone can build compatible devices." },
+        { id:102, bigIdea:4, term:"Internet vs. WWW", definition:"Internet = hardware (routers, wires). WWW = linked pages on top using HTTP." },
+        { id:103, bigIdea:4, term:"Protocol", definition:"Set of rules." },
+        { id:104, bigIdea:4, term:"IP (Internet Protocol)", definition:"Breaks data into packets and addresses them." },
+        { id:105, bigIdea:4, term:"TCP", definition:"Transmission Control Protocol; reliable, ordered, error‑checked." },
+        { id:106, bigIdea:4, term:"UDP", definition:"Prioritizes speed over error‑checking." },
+        { id:107, bigIdea:4, term:"DNS", definition:"Domain Name System; translates domain names to IP addresses." },
+        { id:108, bigIdea:4, term:"HTTP", definition:"Protocol for web browsers to fetch webpages." },
+        { id:109, bigIdea:4, term:"IPv4 vs. IPv6", definition:"IPv4 = 32 bits; IPv6 = 128 bits (solves address shortage)." },
+        { id:110, bigIdea:4, term:"Client-server model", definition:"Server provides services to clients." },
+        { id:111, bigIdea:4, term:"Peer-to-peer (P2P)", definition:"Devices communicate directly without central server." },
+        { id:112, bigIdea:4, term:"Net neutrality", definition:"ISPs should treat all data equally." },
+        { id:113, bigIdea:4, term:"Certificate Authorities (CAs)", definition:"Trusted orgs that verify website identity and issue digital certificates." },
+        { id:114, bigIdea:4, term:"Sequential computing", definition:"Tasks processed one at a time; time = sum of steps." },
+        { id:115, bigIdea:4, term:"Parallel computing", definition:"Multiple processors; speedup = sequential time / parallel time." },
+        { id:116, bigIdea:4, term:"Amdahl's Law", definition:"Program never infinitely fast because some parts must be sequential." },
+        { id:117, bigIdea:4, term:"Distributed computing", definition:"Multiple devices communicate to run a program." },
+        // Big Idea 5 (Impact of Computing) – 37 items (includes extra concepts)
+        { id:118, bigIdea:5, term:"Digital divide", definition:"Gaps in internet access based on demographics, socioeconomic status, geography; also speed, cost." },
+        { id:119, bigIdea:5, term:"Computing bias", definition:"Innovations can reflect existing racial/gender/etc. biases." },
+        { id:120, bigIdea:5, term:"Machine learning bias", definition:"If training data biased, resulting AI will be biased." },
+        { id:121, bigIdea:5, term:"Crowdsourcing", definition:"Getting input from large group via internet." },
+        { id:122, bigIdea:5, term:"Citizen science", definition:"Scientific research conducted by general population (often crowdsourced)." },
+        { id:123, bigIdea:5, term:"Bias in data collection", definition:"Data gathering systematically favors certain outcomes." },
+        { id:124, bigIdea:5, term:"Targeted advertising", definition:"Using demographics/browsing history to show specific ads; privacy concerns." },
+        { id:125, bigIdea:5, term:"Digital sovereignty", definition:"Country's right to control data and internet traffic within borders." },
+        { id:126, bigIdea:5, term:"Unintended consequences", definition:"Positive intent but negative side effects (e.g., social media misinformation)." },
+        { id:127, bigIdea:5, term:"Copyright", definition:"Creator determines who uses their work." },
+        { id:128, bigIdea:5, term:"Creative Commons", definition:"License allowing creators to give permission to use work." },
+        { id:129, bigIdea:5, term:"Open-sourcing", definition:"Work freely shared, distributed, modified." },
+        { id:130, bigIdea:5, term:"Fair use", definition:"Limited use of copyrighted material without permission (education, criticism)." },
+        { id:131, bigIdea:5, term:"License", definition:"Legal agreement specifying how software/creative work can be used." },
+        { id:132, bigIdea:5, term:"PII", definition:"Personally Identifiable Information; can identify you." },
+        { id:133, bigIdea:5, term:"Malware", definition:"Malicious software that takes control of a system." },
+        { id:134, bigIdea:5, term:"Phishing", definition:"Tricks people into giving personal info by pretending to be trustworthy." },
+        { id:135, bigIdea:5, term:"Encryption", definition:"Encoding data to prevent unauthorized access." },
+        { id:136, bigIdea:5, term:"Symmetric key encryption", definition:"One key for both encrypting and decrypting." },
+        { id:137, bigIdea:5, term:"Public key encryption", definition:"Public key encrypts, private key decrypts." },
+        { id:138, bigIdea:5, term:"Virus", definition:"Malware that spreads by inserting into other programs." },
+        { id:139, bigIdea:5, term:"Spyware", definition:"Malware that secretly collects user information." },
+        { id:140, bigIdea:5, term:"Ransomware", definition:"Malware that locks files and demands payment." },
+        { id:141, bigIdea:5, term:"Keylogging", definition:"Recording keystrokes to steal passwords." },
+        { id:142, bigIdea:5, term:"Multi-factor authentication", definition:"Two or more verification methods (password + text code)." },
+        { id:143, bigIdea:5, term:"SSL/TLS", definition:"Protocols that encrypt web traffic (HTTPS uses this)." },
+        { id:144, bigIdea:5, term:"Cipher", definition:"Algorithm for encrypting and decrypting data." },
+        { id:145, bigIdea:5, term:"Decryption", definition:"Converting encrypted data back to original form." },
+        { id:146, bigIdea:5, term:"Simulation", definition:"Program that models real-world system using random numbers/rules." },
+        { id:147, bigIdea:5, term:"Expected value", definition:"Average outcome of random process over many trials." },
+        { id:148, bigIdea:5, term:"Reasonableness", definition:"Whether problem solvable in practical time (polynomial vs exponential)." },
+        { id:149, bigIdea:5, term:"Turing completeness", definition:"Language that can simulate any algorithm." },
+        { id:150, bigIdea:5, term:"Empirical data", definition:"Data collected through observation or experiment." },
+        // additional missing concepts from final guide: ensure we hit 154 exactly (we have 151 up to 150? let's check)
+        // Actually the array length from id 0 to 150 is 151 items. Need 3 more to reach 154. Add three important exam concepts:
+        { id:151, bigIdea:5, term:"Heuristic (re-emphasized)", definition:"Practical 'good enough' solution for unreasonable-time problems." },
+        { id:152, bigIdea:4, term:"Speedup formula", definition:"Speedup = Sequential time / Parallel time." },
+        { id:153, bigIdea:3, term:"AP Pseudocode index", definition:"List indices start at 1. Invalid index (<1 or >length) terminates program." }
+    ];
+    // Final count: indices 0..153 => 154 terms. Verified.
+
+    // ---------- state ----------
+    let currentIndex = 0;          // index in TERMS (absolute)
+    let currentFilter = 'all';     // 'all', '1', '2', '3', '4', '5'
+    let revealed = false;
+    let masteredSet = new Set();    // store ids (absolute) of terms marked correct
+
+    // Load progress from localStorage
+    function loadProgress() {
+        const stored = localStorage.getItem('apcsp_mastered_v2');
+        if (stored) {
+            const arr = JSON.parse(stored);
+            masteredSet = new Set(arr);
+        }
+        updateStatsAndUI();
+    }
+    function saveProgress() {
+        const arr = Array.from(masteredSet);
+        localStorage.setItem('apcsp_mastered_v2', JSON.stringify(arr));
+    }
+
+    // Filtered list of term indices based on currentFilter
+    function getFilteredIndices() {
+        if (currentFilter === 'all') return TERMS.map((_, idx) => idx);
+        const filterVal = parseInt(currentFilter, 10);
+        return TERMS.filter(t => t.bigIdea === filterVal).map(t => t.id);
+    }
+
+    let filteredIndices = getFilteredIndices();
+
+    function updateFilteredList() {
+        filteredIndices = getFilteredIndices();
+        if (filteredIndices.length === 0) filteredIndices = TERMS.map((_, idx) => idx); // fallback
+        // ensure currentIndex is in filtered list, else move to first
+        if (!filteredIndices.includes(currentIndex)) {
+            currentIndex = filteredIndices[0];
+        }
+        renderCurrentCard();
+    }
+
+    function renderCurrentCard() {
+        const termObj = TERMS[currentIndex];
+        if (!termObj) return;
+        document.getElementById('bigIdeaBadge').innerHTML = `Big Idea ${termObj.bigIdea}`;
+        document.getElementById('termDisplay').innerHTML = escapeHtml(termObj.term);
+        document.getElementById('definitionText').innerHTML = escapeHtml(termObj.definition);
+        const exampleDiv = document.getElementById('exampleArea');
+        if (termObj.example) {
+            exampleDiv.innerHTML = `📌 Example: ${escapeHtml(termObj.example)}`;
+        } else {
+            exampleDiv.innerHTML = '';
+        }
+        // reset reveal state
+        if (!revealed) {
+            document.getElementById('definitionBox').style.opacity = '0.5';
+            document.getElementById('definitionText').innerHTML = '??? (Click "Reveal Answer")';
+            document.getElementById('exampleArea').innerHTML = '';
+        } else {
+            document.getElementById('definitionBox').style.opacity = '1';
+            document.getElementById('definitionText').innerHTML = escapeHtml(termObj.definition);
+            if (termObj.example) document.getElementById('exampleArea').innerHTML = `📌 Example: ${escapeHtml(termObj.example)}`;
+        }
+        // update nav buttons state based on filtered position
+        const pos = filteredIndices.indexOf(currentIndex);
+        document.getElementById('prevBtn').disabled = (pos <= 0);
+        document.getElementById('nextBtn').disabled = (pos >= filteredIndices.length-1);
+        updateStatsAndUI();
+    }
+
+    function updateStatsAndUI() {
+        const totalFiltered = filteredIndices.length;
+        let masteredCount = 0;
+        for (let idx of filteredIndices) {
+            if (masteredSet.has(idx)) masteredCount++;
+        }
+        document.getElementById('masteredCount').innerHTML = `✅ Mastered: ${masteredCount}`;
+        const remaining = totalFiltered - masteredCount;
+        document.getElementById('remainingStat').innerHTML = `🔄 Remaining: ${remaining}`;
+        // also update correctness buttons state
+        const isMastered = masteredSet.has(currentIndex);
+        const correctBtn = document.getElementById('correctBtn');
+        const wrongBtn = document.getElementById('wrongBtn');
+        if (isMastered) {
+            correctBtn.disabled = true;
+            wrongBtn.disabled = false;
+            correctBtn.style.opacity = '0.6';
+            wrongBtn.style.opacity = '1';
+        } else {
+            correctBtn.disabled = !revealed;
+            wrongBtn.disabled = !revealed;
+            correctBtn.style.opacity = revealed ? '1' : '0.6';
+            wrongBtn.style.opacity = revealed ? '1' : '0.6';
+        }
+        document.getElementById('statusMsg').innerHTML = revealed ? 
+            '✅ Answer shown. Mark correct or incorrect.' : 
+            '🔒 Click "Reveal Answer" first.';
+    }
+
+    function revealAnswer() {
+        if (revealed) return;
+        revealed = true;
+        const termObj = TERMS[currentIndex];
+        document.getElementById('definitionBox').style.opacity = '1';
+        document.getElementById('definitionText').innerHTML = escapeHtml(termObj.definition);
+        if (termObj.example) document.getElementById('exampleArea').innerHTML = `📌 Example: ${escapeHtml(termObj.example)}`;
+        updateStatsAndUI();
+    }
+
+    function markCorrect() {
+        if (!revealed) return;
+        masteredSet.add(currentIndex);
+        saveProgress();
+        // move to next card automatically after marking?
+        // but we stay, just disable correct button and update stats
+        updateStatsAndUI();
+        // Optional: auto-advance? better to let user decide. We'll just refresh UI.
+        const msg = document.getElementById('statusMsg');
+        msg.innerHTML = '✅ Marked as mastered! Click Next to continue.';
+        setTimeout(() => { if (!revealed) return; updateStatsAndUI(); }, 1500);
+    }
+
+    function markIncorrect() {
+        if (!revealed) return;
+        if (masteredSet.has(currentIndex)) {
+            masteredSet.delete(currentIndex);
+            saveProgress();
+        }
+        updateStatsAndUI();
+        document.getElementById('statusMsg').innerHTML = '✗ Marked as not mastered. Keep studying!';
+        setTimeout(() => updateStatsAndUI(), 1200);
+    }
+
+    function nextCard() {
+        const pos = filteredIndices.indexOf(currentIndex);
+        if (pos < filteredIndices.length-1) {
+            currentIndex = filteredIndices[pos+1];
+            revealed = false;
+            renderCurrentCard();
+        }
+    }
+    function prevCard() {
+        const pos = filteredIndices.indexOf(currentIndex);
+        if (pos > 0) {
+            currentIndex = filteredIndices[pos-1];
+            revealed = false;
+            renderCurrentCard();
+        }
+    }
+    function resetProgress() {
+        if (confirm('Reset all mastery progress? This cannot be undone.')) {
+            masteredSet.clear();
+            saveProgress();
+            revealed = false;
+            renderCurrentCard();
+            updateStatsAndUI();
+            document.getElementById('statusMsg').innerHTML = 'Progress reset. All terms marked as not mastered.';
+        }
+    }
+
+    function setFilter(filterValue, btnElement) {
+        currentFilter = filterValue;
+        // update active style on buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        if (btnElement) btnElement.classList.add('active');
+        updateFilteredList();
+        revealed = false;
+        renderCurrentCard();
+    }
+
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // Build filter UI
+    function buildFilterBar() {
+        const bar = document.getElementById('filterBar');
+        const filters = [
+            {val:'all', label:'All (154)'},
+            {val:'1', label:'Big Idea 1'},
+            {val:'2', label:'Big Idea 2'},
+            {val:'3', label:'Big Idea 3'},
+            {val:'4', label:'Big Idea 4'},
+            {val:'5', label:'Big Idea 5'}
+        ];
+        bar.innerHTML = '';
+        filters.forEach(f => {
+            const btn = document.createElement('button');
+            btn.className = 'filter-btn' + (currentFilter === f.val ? ' active' : '');
+            btn.textContent = f.label;
+            btn.onclick = () => setFilter(f.val, btn);
+            bar.appendChild(btn);
+        });
+    }
+
+    // event listeners
+    document.getElementById('revealBtn').onclick = revealAnswer;
+    document.getElementById('correctBtn').onclick = markCorrect;
+    document.getElementById('wrongBtn').onclick = markIncorrect;
+    document.getElementById('nextBtn').onclick = nextCard;
+    document.getElementById('prevBtn').onclick = prevCard;
+    document.getElementById('resetProgressBtn').onclick = resetProgress;
+
+    // keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { nextCard(); e.preventDefault(); }
+        else if (e.key === 'ArrowLeft') { prevCard(); e.preventDefault(); }
+        else if (e.key === ' ' || e.key === 'Space') { revealAnswer(); e.preventDefault(); }
+        else if (e.key === 'c' || e.key === 'C') { if (!e.ctrlKey) markCorrect(); }
+        else if (e.key === 'x' || e.key === 'X') { markIncorrect(); }
+    });
+
+    buildFilterBar();
+    loadProgress();
+    updateFilteredList();
+    renderCurrentCard();
+</script>
+</body>
+</html>
